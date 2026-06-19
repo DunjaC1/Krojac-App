@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>@ViewBag.Title - KrojacApp</title>
+
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+
+    <style>
+        /* NOVO: Omogućava glatko kretanje do sekcija kada se klikne na link */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #F8D7E3;
+            color: #333;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        /* POPRAVLJENO: Dodat gornji razmak kako fiksni meni ne bi prekrio vrh stranice */
+        .main-content {
+            padding: 25px;
+            margin-top: 90px;
+        }
+
+        /* POPRAVLJENO: Dodato position: fixed i top: 0 kako bi meni ostao na ekranu tokom skrolovanja */
+        .krojac-navbar {
+            background-color: white;
+            padding: 18px 35px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .krojac-navbar-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* UBLAŽEN INTENZITET: Boja logotipa i hover efekta prebačena u tamnosivu #444444 */
+        .krojac-logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #444444;
+            text-decoration: none;
+        }
+
+        .krojac-nav-links a {
+            margin-left: 22px;
+            color: #333;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+            .krojac-nav-links a:hover {
+                color: #444444;
+            }
+    </style>
+</head>
+
+<body>
+    <nav class="krojac-navbar">
+        <div class="krojac-navbar-content">
+            <!-- IZMIJENJENO: Novi naziv logotipa -->
+            <a href="#" class="krojac-logo">Moj Krojač Bijelo Polje</a>
+
+            <div class="krojac-nav-links">
+                <!-- IZMIJENJENO: Novi raspored i tačne putanje do sekcija (sidra) -->
+                <a href="#">Početna</a>
+                <a href="#sekcija-pretraga">Pretraži</a>
+                <a href="#sekcija-materijali">Materijali</a>
+                <a href="#sekcija-modeli">Modeli</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        @RenderBody()
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+</body>
+</html>
