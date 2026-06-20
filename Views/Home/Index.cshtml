@@ -209,25 +209,53 @@
                 <div class="row g-3">
                     <div class="col-sm-5 border-end border-dark pe-2">
                         <h4 class="fw-bold mb-2">Prijava</h4>
-                        <form action="@Url.Action("Login", "Account")" method="post">
+                        <form action="@Url.Action("Login", "Home")" method="post">
                             <input type="text" name="username" class="form-control mb-2" placeholder="Username" required>
                             <input type="password" name="lozinka" class="form-control mb-3" placeholder="Lozinka" required>
                             <button type="submit" class="btn btn-custom w-100">Prijavi se</button>
                         </form>
                     </div>
+                    <!-- DESNA STRANA: REGISTRACIJA SA KRATKIM PORUKAMA -->
                     <div class="col-sm-7 ps-2">
                         <h4 class="fw-bold mb-2">Registracija</h4>
-                        <form action="@Url.Action("Register", "Account")" method="post">
-                            <div class="row g-2 mb-2"><div class="col-6"><input type="text" name="ime" class="form-control" placeholder="Ime" required></div><div class="col-6"><input type="text" name="prezime" class="form-control" placeholder="Prezime" required></div></div>
+
+                        @if (ViewBag.MalaPorukaUspeh != null)
+                        {
+                            <div style="color: green; font-weight: bold; margin-bottom: 8px;">@ViewBag.MalaPorukaUspeh</div>
+                        }
+                        @if (ViewBag.MalaPorukaGreska != null)
+                        {
+                            <div style="color: red; font-weight: bold; margin-bottom: 8px;">@ViewBag.MalaPorukaGreska</div>
+                        }
+
+                        <form action="@Url.Action("Register", "Home")" method="post">
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <input type="text" name="ime" class="form-control" placeholder="Ime" required>
+                                </div>
+                                <div class="col-6">
+                                    <input type="text" name="prezime" class="form-control" placeholder="Prezime" required>
+                                </div>
+                            </div>
                             <input type="text" name="username" class="form-control mb-2" placeholder="Username" required>
                             <input type="password" name="lozinka" class="form-control mb-2" placeholder="Lozinka" required>
                             <input type="text" name="brojTelefona" class="form-control mb-2" placeholder="069/308-298" required>
+
                             <div class="mb-2">
                                 <label class="fw-bold d-block mb-1" style="font-size: 0.85rem;">Uloga:</label>
                                 <div class="d-flex gap-2">
-                                    <div class="form-check"><input class="form-check-input" type="radio" name="indikator" id="rM" value="M" checked><label class="form-check-label fs-7" for="rM">Mušterija</label></div>
-                                    <div class="form-check"><input class="form-check-input" type="radio" name="indikator" id="rK" value="K"><label class="form-check-label fs-7" for="rK">Krojač</label></div>
-                                    <div class="form-check"><input class="form-check-input" type="radio" name="indikator" id="rA" value="A" @(adminPostoji ? "disabled" : "")><label class="form-check-label fs-7" for="rA" style="@(adminPostoji ? "text-decoration:line-through;color:gray;" : "")">Admin</label></div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="indikator" id="rM" value="M" checked>
+                                        <label class="form-check-label fs-7" for="rM">Mušterija</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="indikator" id="rK" value="K">
+                                        <label class="form-check-label fs-7" for="rK">Krojač</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="indikator" id="rA" value="A">
+                                        <label class="form-check-label fs-7" for="rA">Admin</label>
+                                    </div>
                                 </div>
                             </div>
                             <button type="submit" class="btn btn-custom w-100">Registruj se</button>
@@ -237,6 +265,8 @@
             </div>
         </div>
     </div>
+
+    <!-- SEKCIJA ZA PRETRAGU MATERIJALA I MODELA -->
     <div class="row g-5 mt-3" id="sekcija-pretraga">
         <div class="col-md-6">
             <div class="search-section bg-lila">
@@ -306,10 +336,14 @@
             </div>
         </div>
     </div>
+
+    <!-- SEKCIJA PRIKAZA SVIH MATERIJALA I MODELA -->
     <div class="row g-5 mt-3 mb-5">
         <div class="col-md-6" id="sekcija-materijali">
             <div class="data-card-fiksna bg-baby-blue">
                 <h2 class="fw-bold text-center mb-4">MATERIJALI</h2>
+                @if (ViewBag.GreskaBaze != null)
+                {<div class="alert alert-danger">@ViewBag.GreskaBaze</div>}
                 <div class="materijali-skrol-kontejner">
                     @foreach (var mat in Model)
                     {
@@ -329,6 +363,7 @@
             <div class="data-card-fiksna bg-lila">
                 <h2 class="fw-bold text-center mb-4">MODELI</h2>
                 <div class="row g-3">
+                    <!-- ŽENSKI MODELI -->
                     <div class="col-sm-6">
                         <div class="p-3 mb-2 text-center fw-bold text-danger" style="background-color: #ffd1dc !important; border: 1px solid #444444;">🎀 Ženski Modeli</div>
                         <div class="modeli-skrol-kolona">
@@ -342,6 +377,7 @@
                             }
                         </div>
                     </div>
+                    <!-- MUŠKI MODELI -->
                     <div class="col-sm-6">
                         <div class="p-3 mb-2 text-center fw-bold text-primary" style="background-color: #cfe2ff !important; border: 1px solid #444444;">👔 Muški Modeli</div>
                         <div class="modeli-skrol-kolona">

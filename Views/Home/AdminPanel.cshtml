@@ -1,0 +1,693 @@
+﻿@using System.Data.SqlClient
+@using System.Data
+@model IEnumerable<KrojacApp.Models.Materijal>
+@{
+    Layout = null;
+
+    if (Session["ImeKorisnika"] == null)
+    {
+        Session["ImeKorisnika"] = "Glavni Admin";
+    }
+
+    string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["KrojaciContext"].ConnectionString;
+
+    int brojKrojaca = 0, brojMusterija = 0, brojModela = 0, brojMaterijala = 0;
+
+    // Obične liste stringova - bezbedne za Razor stranicu
+    List<string> zenskiModeliNaziv = new List<string>();
+    List<string> zenskiModeliOpis = new List<string>();
+
+    List<string> muskiModeliNaziv = new List<string>();
+    List<string> muskiModeliOpis = new List<string>();
+
+    using (SqlConnection con = new SqlConnection(connectionString))
+    {
+        string qStatistika = @"
+SELECT
+(SELECT COUNT(*) FROM Korisnik WHERE UPPER(TRIM(Indikator)) = 'K') AS Krojaci,
+(SELECT COUNT(*) FROM Korisnik WHERE UPPER(TRIM(Indikator)) = 'M') AS Musterije,
+(SELECT COUNT(*) FROM Model) AS Modeli,
+(SELECT COUNT(*) FROM Materijal) AS Materijali";
+
+        string qSviModeli = "SELECT Naziv, Opis, Pol FROM Model";
+
+        try
+        {
+            con.Open();
+
+            // 1. Čitanje statistike
+            using (SqlCommand cmd = new SqlCommand(qStatistika, con))
+            {
+                using (SqlDataReader rdr = cmd.ExecuteReader())
+                {
+                    if (rdr.Read())
+                    {
+                        brojKrojaca = Convert.ToInt32(rdr["Krojaci"]);
+                        brojMusterija = Convert.ToInt32(rdr["Musterije"]);
+                        brojModela = Convert.ToInt32(rdr["Modeli"]);
+                        brojMaterijala = Convert.ToInt32(rdr["Materijali"]);
+                    }
+                }
+            }
+
+            // 2. Čitanje modela u liste stringova
+            using (SqlCommand cmdM = new SqlCommand(qSviModeli, con))
+            {
+                using (SqlDataReader rdrM = cmdM.ExecuteReader())
+                {
+                    while (rdrM.Read())
+                    {
+                        string naziv = rdrM["Naziv"].ToString();
+                        string opis = rdrM["Opis"].ToString();
+                        string pol = rdrM["Pol"].ToString().Trim().ToUpper();
+
+                        if (pol == "Z" || pol == "Ž")
+                        {
+                            zenskiModeliNaziv.Add(naziv);
+                            zenskiModeliOpis.Add(opis);
+                        }
+                        else if (pol == "M")
+                        {
+                            muskiModeliNaziv.Add(naziv);
+                            muskiModeliOpis.Add(opis);
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception ex) { ViewBag.GreskaBazeAdmin = ex.Message; }
+    }
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+    <style>
+        body {
+            background-color: #ffd1dc !important;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding-top: 150px;
+        }
+
+        .fiksan-heder {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #ffffff;
+            border-bottom: 3px solid #444444;
+            z-index: 1000;
+            padding: 10px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .statistika-kontejner {
+            display: flex;
+            gap: 30px;
+            text-align: center;
+        }
+
+        .stat-stavka {
+            display: flex;
+            flex-direction: column;
+            font-weight: bold;
+        }
+
+        .stat-broj {
+            font-size: 1.4rem;
+            color: #000;
+        }
+
+        .nav-linkovi a {
+            text-decoration: none;
+            color: #000;
+            font-weight: bold;
+            margin-left: 15px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+            .nav-linkovi a:hover {
+                color: #0d6efd;
+            }
+
+        .glavni-okvir {
+            background-color: #ffffff;
+            border: 3px solid #444444;
+            box-shadow: 6px 6px 12px rgba(0,0,0,0.15);
+            margin: 20px 40px;
+            padding: 30px;
+        }
+
+        .red-panela {
+            display: flex;
+            justify-content: space-between;
+            gap: 30px;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 30px;
+        }
+
+        .kolona-pola {
+            width: 50%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .panel-zahtjevi {
+            background-color: #fff9c4;
+            border: 3px solid #444444;
+            padding: 20px;
+            min-height: 250px;
+        }
+
+        .panel-materijali {
+            background-color: #bbdefb;
+            border: 3px solid #444444;
+            padding: 20px;
+            height: 520px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        .panel-ljubicasti {
+            background-color: #e1bee7;
+            border: 3px solid #444444;
+            padding: 20px;
+            height: 520px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        .panel-klasicni {
+            background-color: #f5f5f5;
+            border: 3px solid #444444;
+            padding: 20px;
+            height: 520px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .naslov-sekcije {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.8rem;
+            margin: 0 0 15px 0;
+            text-transform: uppercase;
+            color: #000;
+            border-bottom: 2px solid #444;
+            padding-bottom: 5px;
+        }
+
+        .skrol-unutrasnji {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 5px;
+            margin-bottom: 10px;
+        }
+
+        .kartica-bela {
+            background-color: white;
+            border: 3px solid #444444;
+            padding: 10px;
+            margin-bottom: 12px;
+            position: relative;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kartica-sadrzaj {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .bedz-boja {
+            border: 3px solid #444444;
+            padding: 2px 8px;
+            font-weight: bold;
+            background: #fff;
+            font-size: 0.8rem;
+            height: fit-content;
+            text-transform: uppercase;
+        }
+
+        .prava-pisana-slova {
+            font-style: italic;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .red-modeli {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .kolona-modeli {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .podnaslov-modeli {
+            border: 3px solid #444444;
+            font-weight: bold;
+            padding: 5px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .p-zenski {
+            background-color: #ffd1dc;
+            color: #dc3545;
+        }
+
+        .p-muski {
+            background-color: #cfe2ff;
+            color: #0d6efd;
+        }
+
+        .admin-tabela {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border: 2px solid #444;
+        }
+
+            .admin-tabela th, .admin-tabela td {
+                border: 1px solid #444;
+                padding: 8px;
+                text-align: left;
+                font-size: 0.9rem;
+            }
+
+            .admin-tabela th {
+                background-color: #eee;
+                font-weight: bold;
+            }
+
+        .kartica-podatak {
+            background-color: white;
+            border: 2px solid #444;
+            padding: 10px;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        .btn-krojac {
+            background-color: #212529;
+            color: #fff;
+            border: 3px solid #444444;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 8px 20px;
+            cursor: pointer;
+            border-radius: 0px;
+        }
+
+        .btn-izaberi {
+            background-color: #fff9c4 !important;
+            border: 2px solid #444444;
+            font-weight: bold;
+            padding: 2px 10px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-brisi {
+            background-color: #ff8a80 !important;
+            color: #fff !important;
+        }
+
+        .input-forma-krojac {
+            width: 100%;
+            padding: 6px;
+            border: 2px solid #444;
+            font-weight: bold;
+            margin-bottom: 5px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <!-- FIKSAN HEDER SA STATISTIKOM -->
+    <div class="fiksan-heder">
+        <h2 style="margin: 0; font-weight: bold; font-size: 1.6rem;">Admin: @Session["ImeKorisnika"]</h2>
+
+        <div class="statistika-kontejner">
+            <div class="stat-stavka"><span>KROJAČI:</span><span class="stat-broj">@brojKrojaca</span></div>
+            <div class="stat-stavka"><span>MUŠTERIJE:</span><span class="stat-broj">@brojMusterija</span></div>
+            <div class="stat-stavka"><span>MODELI:</span><span class="stat-broj">@brojModela</span></div>
+            <div class="stat-stavka"><span>MATERIJALI:</span><span class="stat-broj">@brojMaterijala</span></div>
+        </div>
+
+        <div class="nav-linkovi">
+            <a href="#sekcija-zahtjevi">Zahtjevi</a>
+            <a href="#sekcija-materijali">Materijali</a>
+            <a href="#sekcija-modeli">Modeli</a>
+            <a href="#sekcija-krojaci">Krojači</a>
+            <a href="#sekcija-musterije">Mušterije</a>
+            <a href="@Url.Action("Index", "Home")" class="btn-krojac" style="color:#fff; margin-left:15px; text-decoration:none; padding: 5px 10px;">Odjava</a>
+        </div>
+    </div>
+
+    <div class="glavni-okvir">
+
+        <!-- 1. ZAHTJEVI PREKO CIJELE STRANICE -->
+        <div class="panel-zahtjevi" id="sekcija-zahtjevi" style="margin-bottom: 30px;">
+            <h2 class="naslov-sekcije">Svi Zahtjevi Mušterija</h2>
+            <div style="overflow-x: auto;">
+                <table class="admin-tabela">
+                    <thead>
+                        <tr>
+                            <th>ID Zahtjeva</th>
+                            <th>ID Mušterije</th>
+                            <th>ID Materijala</th>
+                            <th>ID Modela</th>
+                            <th>Datum Isporuke</th>
+                            <th>ID Krojača (Dodjela)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            using (SqlConnection con = new SqlConnection(connectionString))
+                            {
+                                string qZahtjevi = "SELECT id, idKorisnika, idMaterijala, idModela, Datum, idKrojaca FROM Zahtjev ORDER BY id DESC";
+                                using (SqlCommand cmd = new SqlCommand(qZahtjevi, con))
+                                {
+                                    try
+                                    {
+                                        con.Open();
+                                        using (SqlDataReader rdr = cmd.ExecuteReader())
+                                        {
+                                            while (rdr.Read())
+                                            {
+                                                string krojacPrikaz = rdr["idKrojaca"] == DBNull.Value ? "ČEKA DODJELU" : "Krojač ID: " + rdr["idKrojaca"].ToString();
+                                                <tr>
+                                                    <td style="font-weight:bold;">@rdr["id"]</td>
+                                                    <td>@rdr["idKorisnika"]</td>
+                                                    <td>@rdr["idMaterijala"]</td>
+                                                    <td>@rdr["idModela"]</td>
+                                                    <td>@(Convert.ToDateTime(rdr["Datum"]).ToString("dd.MM.yyyy"))</td>
+                                                    <td style="font-weight:bold; color: @(rdr["idKrojaca"] == DBNull.Value ? "#dc3545" : "#2e7d32");">@krojacPrikaz</td>
+                                                </tr>
+                                            }
+                                        }
+                                    }
+                                    catch (Exception)
+                                    {
+                                        <tr><td colspan="6">Trenutno nema unetih zahtjeva u bazi.</td></tr>
+                                    }
+                                }
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. MATERIJALI I MODELI NA PO POLA EKRANA -->
+        <div class="red-panela">
+
+            <!-- MATERIJALI (LEVA POLOVINA - SVIJETLO PLAVA) -->
+            <div class="kolona-pola" id="sekcija-materijali">
+                <div class="panel-materijali">
+                    <h2 class="naslov-sekcije">🧵 Materijali</h2>
+
+                    <div class="skrol-unutrasnji">
+                        @{
+                            using (SqlConnection con = new SqlConnection(connectionString))
+                            {
+                                string qMat = "SELECT id, Naziv, OpisSastava, Boja FROM Materijal ORDER BY id DESC";
+                                using (SqlCommand cmd = new SqlCommand(qMat, con))
+                                {
+                                    try
+                                    {
+                                        con.Open();
+                                        using (SqlDataReader rdr = cmd.ExecuteReader())
+                                        {
+                                            while (rdr.Read())
+                                            {
+                                                <div class="kartica-bela">
+                                                    <div class="kartica-sadrzaj">
+                                                        <span style="font-weight:bold; font-size:1.1rem;">@rdr["Naziv"]</span>
+                                                        @if (rdr["OpisSastava"] != DBNull.Value && rdr["OpisSastava"].ToString() != "/")
+                                                        {<span class="prava-pisana-slova">@rdr["OpisSastava"]</span>}
+                                                        <div style="margin-top:8px; display:flex; gap:5px;">
+                                                            <button class="btn-izaberi" style="background-color:#ffeb3b; margin:0;">Izmijeni</button>
+                                                            <button class="btn-izaberi btn-brisi" style="margin:0;">Obriši</button>
+                                                        </div>
+                                                    </div>
+                                                    <span class="bedz-boja">@rdr["Boja"]</span>
+                                                </div>
+                                            }
+                                        }
+                                    }
+                                    catch (Exception)
+                                    { <p>Nema unetih materijala.</p> }
+                                }
+                            }
+                        }
+                    </div>
+
+                    <!-- FORMA ZA MATERIJAL NA SAMOM DNU BLOKA -->
+                    <div style="margin-top: auto; border-top: 2px solid #444; padding-top: 10px;">
+                        <button class="btn-krojac" style="background-color:#0d6efd; width:100%; font-size:0.85rem; margin-bottom: 5px;" onclick="prikaziSkriveniElement('formaNoviMaterijal')">+ DODAJ NOVI MATERIJAL</button>
+
+                        <div id="formaNoviMaterijal" style="display:none; background:#fff; border:2px solid #444; padding:10px;">
+                            <h5 class="fw-bold mb-2" style="margin:0 0 5px 0; font-size:0.9rem;">Unesite podatke materijala:</h5>
+                            <input type="text" placeholder="Naziv materijala (Obavezno)" class="input-forma-krojac" required />
+                            <input type="text" placeholder="Opis sastava (Obavezno)" class="input-forma-krojac" required />
+                            <input type="text" placeholder="Boja (Obavezno)" class="input-forma-krojac" required />
+                            <button class="btn-krojac" style="background:#2e7d32; font-size:0.8rem; padding:5px 15px; width:100%;">SAČUVAJ MATERIJAL</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- MODELI (DESNA POLOVINA - LILA PANEL SA PODELOM) -->
+            <div class="col-6" id="sekcija-modeli">
+                <div class="panel-ljubicasti">
+                    <h2 class="naslov-sekcije">👗 Modeli</h2>
+
+                    <!-- SKROL ZA PRIKAZ MODELA (ŽENSKI LEVO, MUŠKI DESNO) -->
+                    <div class="skrol-unutrasnji">
+                        <div class="red-modeli" style="display: flex; gap: 15px; width: 100%;">
+
+                            <!-- Ženski Modeli -->
+                            <div class="kolona-modeli" style="width: 50%; border-right: 3px solid #444444; padding-right: 10px;">
+                                <div class="podnaslov-modeli p-zenski">🎀 Ženski Modeli</div>
+                                @for (int i = 0; i < zenskiModeliNaziv.Count; i++)
+                                {
+                                    <div class="kartica-bela" style="flex-direction: column; align-items: flex-start; display: block;">
+                                        <span style="font-weight: bold; display: block;">@zenskiModeliNaziv[i]</span>
+                                        @if (!string.IsNullOrEmpty(zenskiModeliOpis[i]) && zenskiModeliOpis[i] != "/")
+                                        {<span class="prava-pisana-slova" style="display: block; margin-top: 3px;">@zenskiModeliOpis[i]</span>}
+                                        <div style="margin-top:8px; display:flex; gap:5px; width:100%;">
+                                            <button class="btn-izaberi" style="background-color:#ffeb3b; flex:1; text-align:center;">Izmijeni</button>
+                                            <button class="btn-izaberi btn-brisi" style="flex:1; text-align:center;">Obriši</button>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <!-- Muški Modeli -->
+                            <div class="kolona-modeli" style="width: 50%; padding-left: 5px;">
+                                <div class="podnaslov-modeli p-muski">👔 Muški Modeli</div>
+                                @for (int i = 0; i < muskiModeliNaziv.Count; i++)
+                                {
+                                    <div class="kartica-bela" style="flex-direction: column; align-items: flex-start; display: block;">
+                                        <span style="font-weight: bold; display: block;">@muskiModeliNaziv[i]</span>
+                                        @if (!string.IsNullOrEmpty(muskiModeliOpis[i]) && muskiModeliOpis[i] != "/")
+                                        {<span class="prava-pisana-slova" style="display: block; margin-top: 3px;">@muskiModeliOpis[i]</span>}
+                                        <div style="margin-top:8px; display:flex; gap:5px; width:100%;">
+                                            <button class="btn-izaberi" style="background-color:#ffeb3b; flex:1; text-align:center;">Izmijeni</button>
+                                            <button class="btn-izaberi btn-brisi" style="flex:1; text-align:center;">Obriši</button>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- FORMA ZA DODAVANJE MODELA NA SAMOM DNJU BLOKA -->
+                    <div style="margin-top: auto; border-top: 2px solid #444; padding-top: 10px;">
+                        <button class="btn-krojac" style="background-color:#0d6efd; width:100%; font-size:0.85rem; margin-bottom: 5px;" onclick="prikaziSkriveniElement('formaNoviModel')">+ DODAJ NOVI MODEL</button>
+
+                        <div id="formaNoviModel" style="display:none; background:#fff; border:2px solid #444; padding:10px;">
+                            <h5 class="fw-bold mb-2" style="margin:0 0 5px 0; font-size:0.9rem;">Unesite podatke modela:</h5>
+                            <input type="text" placeholder="Naziv modela (Obavezno)" class="input-forma-krojac" required />
+                            <input type="text" placeholder="Opis modela (Obavezno)" class="input-forma-krojac" required />
+                            <select class="input-forma-krojac" required style="height:34px;">
+                                <option value="" disabled selected>Izaberite pol (Obavezno)</option>
+                                <option value="Z">Ženski</option>
+                                <option value="M">Muški</option>
+                            </select>
+                            <button class="btn-krojac" style="background:#2e7d32; font-size:0.8rem; padding:5px 15px; width:100%; margin-top:5px;">SAČUVAJ MODEL</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div> <!-- Kraj reda za materijale i modele -->
+        <!-- 3. MUŠTERIJE I KROJAČI NA PO POLA EKRANA -->
+        <div class="red-panela" style="display: flex; gap: 30px; width: 100%;">
+
+            <!-- MUŠTERIJE (LEVA POLOVINA) -->
+            <div class="col-6" id="sekcija-musterije" style="width: 50%;">
+                <div class="panel-klasicni">
+                    <h2 class="naslov-sekcije">👥 Registrovane Mušterije</h2>
+                    <div class="skrol-unutrasnji">
+                        @{
+                            using (SqlConnection con = new SqlConnection(connectionString))
+                            {
+                                string qMusterije = "SELECT id, Ime, Prezime, BrojTelefona, Username FROM Korisnik WHERE UPPER(TRIM(Indikator)) = 'M' ORDER BY id DESC";
+                                using (SqlCommand cmd = new SqlCommand(qMusterije, con))
+                                {
+                                    try
+                                    {
+                                        con.Open();
+                                        using (SqlDataReader rdr = cmd.ExecuteReader())
+                                        {
+                                            while (rdr.Read())
+                                            {
+                                                <div class="kartica-podatak" style="border-left: 6px solid #444;">
+                                                    <span style="font-weight:bold; display:block; font-size:1.1rem;">@rdr["Ime"] @rdr["Prezime"]</span>
+                                                    <span style="display:block; font-size:0.9rem; color:#444; margin-top:3px;">📞 Telefon: @rdr["BrojTelefona"]</span>
+                                                    <div style="margin-top:8px; display:flex; gap:5px;">
+                                                        <button class="btn-izaberi" style="background-color:#ffeb3b; margin:0;">Izmijeni</button>
+                                                        <button class="btn-izaberi btn-brisi" style="margin:0;">Obriši</button>
+                                                    </div>
+                                                </div>
+                                            }
+                                        }
+                                    }
+                                    catch (Exception)
+                                    { <p>Trenutno nema registrovanih mušterija.</p> }
+                                }
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- KROJAČI SA KALENDARIMA (DESNA POLOVINA) -->
+            <div class="col-6" id="sekcija-krojaci" style="width: 50%;">
+                <div class="panel-klasicni">
+                    <h2 class="naslov-sekcije">✂️ Krojači i Dostupnost</h2>
+                    <div class="skrol-unutrasnji">
+                        @{
+                            using (SqlConnection con = new SqlConnection(connectionString))
+                            {
+                                string qKrojaci = "SELECT id, Ime, Prezime, BrojTelefona FROM Korisnik WHERE UPPER(TRIM(Indikator)) = 'K' ORDER BY id DESC";
+                                using (SqlCommand cmd = new SqlCommand(qKrojaci, con))
+                                {
+                                    try
+                                    {
+                                        con.Open();
+                                        DataTable dtKrojaci = new DataTable();
+                                        using (SqlDataReader rdr = cmd.ExecuteReader())
+                                        {
+                                            dtKrojaci.Load(rdr);
+                                        }
+
+                                        foreach (DataRow row in dtKrojaci.Rows)
+                                        {
+                                            int krojacId = Convert.ToInt32(row["id"]);
+
+                                            <div class="kartica-podatak" style="border-left: 6px solid #0d6efd; margin-bottom:15px;">
+                                                <span style="font-weight:bold; display:block; font-size:1.1rem; color:#0d6efd;">@row["Ime"] @row["Prezime"]</span>
+                                                <span style="display:block; font-size:0.9rem; color:#444; margin-bottom:5px;">📞 Telefon: @row["BrojTelefona"]</span>
+
+                                                <div style="display:flex; gap:5px; margin-bottom:10px;">
+                                                    <button class="btn-izaberi" style="background-color:#ffeb3b; margin:0;">Izmijeni</button>
+                                                    <button class="btn-izaberi btn-brisi" style="margin:0;">Obriši</button>
+                                                </div>
+
+                                                <!-- KALENDAR KROJAČA -->
+                                                <div style="background:#fff; border:2px solid #444; padding:8px;">
+                                                    <span style="font-weight:bold; font-size:0.8rem; display:block; border-bottom:1px solid #ccc; padding-bottom:3px; margin-bottom:5px; text-transform:uppercase;">📅 Kalendar dostupnosti:</span>
+                                                    <table style="width:100%; font-size:0.8rem; border-collapse:collapse; text-align:center;">
+                                                        <thead>
+                                                            <tr style="background:#eee;">
+                                                                <th style="border:1px solid #ccc; padding:3px;">Datum</th>
+                                                                <th style="border:1px solid #ccc; padding:3px;">Status</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @{
+                                                                string qKalendar = "SELECT Datum, Status FROM Kalendar WHERE idKorisnika = @idKrojaca ORDER BY Datum ASC";
+                                                                using (SqlCommand cmdKal = new SqlCommand(qKalendar, con))
+                                                                {
+                                                                    cmdKal.Parameters.AddWithValue("@idKrojaca", krojacId);
+                                                                    using (SqlDataReader rdrKal = cmdKal.ExecuteReader())
+                                                                    {
+                                                                        int brojacDana = 0;
+                                                                        while (rdrKal.Read())
+                                                                        {
+                                                                            brojacDana++;
+                                                                            string statusRadni = rdrKal["Status"].ToString().Trim();
+                                                                            string bojaStatusa = (statusRadni.ToUpper() == "SLOBODAN" || statusRadni.ToUpper() == "DOSTUPAN") ? "#2e7d32" : "#dc3545";
+                                                                            <tr>
+                                                                                <td style="border:1px solid #ccc; padding:3px;">@(Convert.ToDateTime(rdrKal["Datum"]).ToString("dd.MM.yyyy"))</td>
+                                                                                <td style="border:1px solid #ccc; padding:3px; font-weight:bold; color:@bojaStatusa;">@statusRadni</td>
+                                                                            </tr>
+                                                                        }
+                                                                        if (brojacDana == 0)
+                                                                        {
+                                                                            <tr><td colspan="2" style="border:1px solid #ccc; padding:3px; color:#888; font-style:italic;">Nema unetih datuma</td></tr>
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                    catch (Exception)
+                                    { <p>Trenutno nema registrovanih krojača.</p> }
+                                }
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- Kraj reda za mušterije i krojače -->
+
+    </div> <!-- Kraj .glavni-okvir -->
+    <!-- JAVASCRIPT ZA PRIKAZ I SAKRIVANJE ELEMENTA -->
+    <script>
+        function prikaziSkriveniElement(idElementa) {
+            var x = document.getElementById(idElementa);
+            if (x.style.display === "none") {
+                x.style.display = "block";
+            } else {
+                x.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
