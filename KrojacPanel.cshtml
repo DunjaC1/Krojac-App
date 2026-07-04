@@ -1,0 +1,378 @@
+﻿@model IEnumerable<KrojacApp.Models.Zahtjev>
+@{
+    Layout = null;
+    var zauzetiDatumi = ViewBag.ZauzetiDatumi as List<DateTime> ?? new List<DateTime>();
+    var detalji = ViewBag.DetaljiZahtjeva as Dictionary<int, string> ?? new Dictionary<int, string>();
+    string imeKrojaca = Session["ImeKorisnika"] != null ? Session["ImeKorisnika"].ToString() : "Krojač";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Panel za krojače</title>
+    <style>
+        body {
+            background-color: #ffe6eb !important;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding-top: 90px;
+        }
+
+        .fiksan-heder {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #ffffff;
+            border-bottom: 3px solid #444444;
+            z-index: 1000;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .glavni-okvir {
+            margin: 20px 40px;
+            padding: 0px;
+        }
+
+        .glavni-red-panela {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .kolona-panela {
+            width: 50%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .panel-zahtjevi {
+            background-color: #b3d7ff;
+            border: 3px solid #444444;
+            padding: 25px;
+            height: 580px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            box-shadow: 6px 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .panel-kalendar {
+            background-color: #e1bee7;
+            border: 3px solid #444444;
+            padding: 25px;
+            height: 580px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            box-shadow: 6px 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .naslov-sekcije {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.8rem;
+            margin: 0 0 20px 0;
+            text-transform: uppercase;
+            color: #000;
+            letter-spacing: 1px;
+        }
+
+        .skrol-unutrasnji {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 8px;
+        }
+
+        .kartica-bela {
+            background-color: white;
+            border: 3px solid #444444;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.15);
+        }
+
+        .btn-krojac {
+            background-color: #ffffff;
+            color: #000000;
+            border: 3px solid #444444;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 10px 24px;
+            cursor: pointer;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.15);
+            transition: all 0.2s;
+        }
+
+            .btn-krojac:hover {
+                background-color: #444444;
+                color: #ffffff;
+                box-shadow: none;
+            }
+
+        .forma-datumi {
+            border: 2px solid #444444;
+            background: #ffffff;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.05);
+        }
+
+        .polje-unos {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+            .polje-unos input {
+                padding: 8px;
+                border: 2px solid #444444;
+                font-weight: bold;
+            }
+
+        .kalendar-kontrole {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            background: #ffffff;
+            border: 2px solid #444444;
+            padding: 5px 15px;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.05);
+        }
+
+        .btn-strelica {
+            background: #ffffff;
+            border: 2px solid #444444;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 2px 12px;
+        }
+
+            .btn-strelica:hover {
+                background: #444444;
+                color: #ffffff;
+            }
+
+        .kalendar-mreza {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            background: white;
+            padding: 10px;
+            border: 2px solid #444444;
+        }
+
+        .dan-zaglavlje {
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+            padding: 5px 0;
+            background-color: #f5ebe0;
+            border: 1px solid #444444;
+        }
+
+        .dan-broj {
+            text-align: center;
+            padding: 10px 0;
+            font-weight: bold;
+            border: 1px solid #ddd;
+            background-color: #ffffff;
+        }
+
+        .dan-prazan {
+            background: #f9f9f9;
+            border-color: #eee;
+        }
+
+        .dan-zauzet {
+            background-color: #fff59d !important;
+            border: 1px solid #444444 !important;
+            color: #000000;
+        }
+
+        .prava-pisana-slova {
+            font-family: 'Segoe UI', sans-serif !important;
+            font-size: 0.95rem !important;
+            color: #555555 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- FIKSAN HEDER -->
+    <div class="fiksan-heder">
+        <h2 style="margin: 0; font-weight: bold; font-size: 2rem; letter-spacing: 0.5px;">Krojač: @imeKrojaca</h2>
+        <a href="@Url.Action("Index", "Home")" class="btn-krojac" style="text-decoration: none; text-align: center;">Odjavi se</a>
+    </div>
+
+    <div class="container-fluid">
+        <div class="glavni-okvir">
+            <div class="glavni-red-panela">
+
+                <!-- LIJEVA STRANA: DODIJELJENI ZAHTJEVI (bg-baby-blue) -->
+                <div class="kolona-panela">
+                    <div class="panel-zahtjevi">
+                        <h2 class="naslov-sekcije">DODIJELJENI ZAHTJEVI</h2>
+                        <div class="skrol-unutrasnji">
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var zah in Model)
+                                {
+                                    string opisZahtjeva = "Materijal: Nepoznato|Model: Nepoznato|Mušterija: Nepoznato|Telefon: Nema telefona";
+                                    if (detalji.ContainsKey(zah.id))
+                                    {
+                                        opisZahtjeva = detalji[zah.id];
+                                    }
+
+                                    string[] delovi = opisZahtjeva.Split('|');
+
+                                    <div class="kartica-bela">
+                                        <div style="display: flex; flex-direction: column; gap: 6px;">
+                                            <span style="font-size: 1.1rem; border-bottom: 2px solid #444444; padding-bottom: 4px; margin-bottom: 4px;">
+                                                <strong>Zahtjev ID:</strong> #@zah.id
+                                            </span>
+
+                                            <span><strong>@delovi[0]</strong></span>
+                                            <span><strong>@delovi[1]</strong></span>
+                                            <span><strong>@delovi[2]</strong></span>
+                                            <span><strong>@delovi[3]</strong></span>
+
+                                            <span class="prava-pisana-slova" style="margin-top: 6px; font-weight: bold; color: #000000; font-size: 1rem;">
+                                                Rok isporuke: @(zah.Datum != null ? zah.Datum.Value.ToString("dd.MM.yyyy.") : "/")
+                                            </span>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="kartica-bela" style="text-align: center; font-weight: bold; color: #555;">
+                                    Trenutno nemate dodijeljenih zahtjeva u bazi.
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DESNA STRANA: KALENDAR ZAUZETOSTI SA LISTANJEM (bg-lila) -->
+                <div class="kolona-panela">
+                    <div class="panel-kalendar">
+                        <h2 class="naslov-sekcije">MOJA ZAUZETOST</h2>
+
+                        <!-- RUBRIKA ZA UPIS OD-DO ZAUZETOSTI -->
+                        <form method="post" action="@Url.Action("SacuvajZauzetost", "Home")" class="forma-datumi">
+                            <div class="polje-unos">
+                                <label style="font-weight: bold; font-size: 0.85rem;">Zauzet od:</label>
+                                <input type="date" name="odDatuma" required />
+                            </div>
+                            <div class="polje-unos">
+                                <label style="font-weight: bold; font-size: 0.85rem;">Zauzet do:</label>
+                                <input type="date" name="doDatuma" required />
+                            </div>
+                            <button type="submit" class="btn-krojac" style="padding: 8px 15px; font-size: 0.85rem;">Sačuvaj</button>
+                        </form>
+
+                        <!-- KONTROLE ZA LISTANJE MJESECI -->
+                        <div class="kalendar-kontrole">
+                            <button type="button" class="btn-strelica" onclick="promijeniMjesec(-1)">◀</button>
+                            <div id="nazivMjesecaGodine" style="font-weight: bold; font-size: 1.1rem; text-transform: uppercase;"></div>
+                            <button type="button" class="btn-strelica" onclick="promijeniMjesec(1)">▶</button>
+                        </div>
+
+                        <!-- MREŽA DANA -->
+                        <div class="skrol-unutrasnji">
+                            <div class="kalendar-mreza" id="mrezaKalendara">
+                                <div class="dan-zaglavlje">Pon</div>
+                                <div class="dan-zaglavlje">Uto</div>
+                                <div class="dan-zaglavlje">Sre</div>
+                                <div class="dan-zaglavlje">Čet</div>
+                                <div class="dan-zaglavlje">Pet</div>
+                                <div class="dan-zaglavlje">Sub</div>
+                                <div class="dan-zaglavlje">Ned</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div> <!-- Kraj .glavni-red-panela -->
+        </div> <!-- Kraj .glavni-okvir -->
+    </div> <!-- Kraj .container-fluid -->
+
+    <script>
+        const zauzetiDaniIzBaze = [
+            @if(zauzetiDatumi != null) {
+                foreach(var d in zauzetiDatumi) {
+                    <text>"@d.ToString("yyyy-MM-dd")",</text>
+                }
+            }
+        ];
+
+        const naziviMjeseci = ["Januar", "Februar", "Mart", "April", "Maj", "Jun", "Jul", "Avgust", "Septembar", "Oktobar", "Novembar", "Decembar"];
+
+        // Uzimamo trenutnu godinu i mjesec sa računara za početni prikaz
+        let danasnjiDatum = new Date();
+        let trenutniDatum = new Date(danasnjiDatum.getFullYear(), danasnjiDatum.getMonth(), 1);
+
+        function iscrtajKalendar() {
+            const godina = trenutniDatum.getFullYear();
+            const mjesec = trenutniDatum.getMonth();
+
+            document.getElementById("nazivMjesecaGodine").innerText = naziviMjeseci[mjesec] + " " + godina + ".";
+
+            const mreza = document.getElementById("mrezaKalendara");
+            while (mreza.children.length > 7) {
+                mreza.removeChild(mreza.lastChild);
+            }
+
+            let prviDanMjeseca = new Date(godina, mjesec, 1).getDay();
+            prviDanMjeseca = prviDanMjeseca === 0 ? 6 : prviDanMjeseca - 1;
+
+            const brojDanaUMjesecu = new Date(godina, mjesec + 1, 0).getDate();
+
+            for (let i = 0; i < prviDanMjeseca; i++) {
+                const praznoPolje = document.createElement("div");
+                praznoPolje.className = "dan-broj dan-prazan";
+                mreza.appendChild(praznoPolje);
+            }
+
+            for (let dan = 1; dan <= brojDanaUMjesecu; dan++) {
+                const poljeDana = document.createElement("div");
+                poljeDana.className = "dan-broj";
+                poljeDana.innerText = dan;
+
+                const fMjesec = String(mjesec + 1).padStart(2, '0');
+                const fDan = String(dan).padStart(2, '0');
+                const proveraFormat = `${godina}-${fMjesec}-${fDan}`;
+
+                if (zauzetiDaniIzBaze.includes(proveraFormat)) {
+                    poljeDana.className += " dan-zauzet";
+                }
+
+                mreza.appendChild(poljeDana);
+            }
+        }
+
+        functionGrid = function() {};
+
+        function promijeniMjesec(smer) {
+            trenutniDatum.setMonth(trenutniDatum.getMonth() + smer);
+            iscrtajKalendar();
+        }
+
+        window.onload = function() {
+            iscrtajKalendar();
+        };
+    </script>
+</body>
+</html>

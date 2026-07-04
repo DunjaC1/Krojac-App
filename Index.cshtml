@@ -1,0 +1,398 @@
+﻿@model IEnumerable<KrojacApp.Models.Materijal>
+@{
+    ViewData["Title"] = "Početna";
+    var sviModeli = ViewBag.Modeli as List<KrojacApp.Models.Model> ?? new List<KrojacApp.Models.Model>();
+    var pretrazeniMaterijali = ViewBag.PretrazeniMaterijali as List<KrojacApp.Models.Materijal> ?? new List<KrojacApp.Models.Materijal>();
+    var pretrazeniModeli = ViewBag.PretrazeniModeli as List<KrojacApp.Models.Model> ?? new List<KrojacApp.Models.Model>();
+    var zenskiModeli = new List<KrojacApp.Models.Model>(); var muskiModeli = new List<KrojacApp.Models.Model>();
+    foreach (var m in sviModeli)
+    {
+        if (m.Pol == "Ž" || m.Pol == "ž") { zenskiModeli.Add(m); }
+        else if (m.Pol == "M" || m.Pol == "m") { muskiModeli.Add(m); }
+    }
+    bool adminPostoji = ViewBag.AdminPostoji as bool? ?? false;
+}
+<style>
+    body {
+        background-color: #ffe6eb;
+        color: #000000;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .bg-baby-blue {
+        background-color: #b3d7ff;
+    }
+
+    .bg-lila {
+        background-color: #e1bee7;
+    }
+
+    .custom-card {
+        border: 3px solid #444444;
+        padding: 30px 25px;
+        margin-bottom: 30px;
+        height: 500px !important;
+        box-shadow: 6px 6px 12px rgba(0,0,0,0.15);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .o-nama-skrol {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        flex-grow: 1;
+        padding-right: 5px;
+    }
+
+    .search-section {
+        border: 3px solid #444444;
+        padding: 30px 25px;
+        margin-bottom: 30px;
+        height: 500px !important;
+        box-shadow: 6px 6px 12px rgba(0,0,0,0.15);
+        display: flex;
+        flex-direction: column;
+        scroll-margin-top: 100px;
+    }
+
+    .form-control {
+        border: 2px solid #444444 !important;
+        border-radius: 0px !important;
+    }
+
+    .form-check-input {
+        border: 2px solid #444444 !important;
+        border-radius: 50% !important;
+    }
+
+        .form-check-input:checked {
+            background-color: #444444 !important;
+            border-color: #444444 !important;
+        }
+
+    .list-box {
+        border: 2px solid #444444 !important;
+        border-radius: 0px !important;
+        background-color: #ffffff;
+        padding: 15px;
+        margin-top: 15px;
+        flex-grow: 1;
+        overflow-y: auto !important;
+    }
+
+    .btn-custom {
+        background-color: #ffffff;
+        color: #000000;
+        border: 3px solid #444444;
+        font-weight: bold;
+        box-shadow: 3px 3px 6px rgba(0,0,0,0.15);
+    }
+
+        .btn-custom:hover {
+            background-color: #444444;
+            color: #ffffff;
+            box-shadow: none;
+        }
+
+    .data-card-fiksna {
+        border: 3px solid #444444;
+        padding: 30px 25px;
+        margin-bottom: 30px;
+        height: 550px !important;
+        box-shadow: 6px 6px 12px rgba(0,0,0,0.15);
+        display: flex;
+        flex-direction: column;
+        scroll-margin-top: 100px;
+    }
+
+    .materijali-skrol-kontejner {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        flex-grow: 1;
+        padding-right: 8px;
+    }
+
+    .modeli-skrol-kolona {
+        height: 350px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding-right: 5px;
+    }
+
+    .materijal-uzorak {
+        background-color: #ffffff;
+        border: 2px solid #444444;
+        padding: 12px 15px;
+        margin-bottom: 12px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        box-shadow: 3px 3px 6px rgba(0,0,0,0.15);
+    }
+
+    .kapucino-boja-bedz {
+        background-color: #f5ebe0 !important;
+        color: #000000 !important;
+        border: 2px solid #444444 !important;
+        font-family: monospace !important;
+        font-weight: 700 !important;
+        padding: 4px 12px !important;
+        font-size: 1rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 1px !important;
+        flex-shrink: 0;
+    }
+
+    .prava-pisana-slova {
+        font-family: 'Segoe UI', sans-serif !important;
+        font-size: 0.95rem !important;
+        color: #555555 !important;
+        font-weight: normal !important;
+        line-height: 1.3 !important;
+        display: block !important;
+        word-wrap: break-word !important;
+        white-space: normal !important;
+    }
+
+    .model-box {
+        background-color: #ffffff;
+        border: 2px solid #444444;
+        padding: 12px 15px;
+        font-weight: bold;
+        text-align: left;
+        box-shadow: 3px 3px 6px rgba(0,0,0,0.15);
+    }
+
+    .rezultat-zenski {
+        background-color: #ffd1dc !important;
+        border: 2px solid #444444;
+        padding: 10px;
+        margin-bottom: 8px;
+        box-shadow: 3px 3px 6px rgba(0,0,0,0.05);
+    }
+
+    .rezultat-muski {
+        background-color: #cfe2ff !important;
+        border: 2px solid #444444;
+        padding: 10px;
+        margin-bottom: 8px;
+        box-shadow: 3px 3px 6px rgba(0,0,0,0.05);
+    }
+</style>
+
+<div class="container-fluid mt-4 px-4">
+    <div class="row g-5">
+        <div class="col-md-6">
+            <div class="custom-card bg-baby-blue">
+                <h1 class="display-4 fw-bold mb-4">O NAMA</h1>
+                <div class="o-nama-skrol" style="font-size: 0.96rem; line-height: 1.45;">
+                    <p class="mb-2">Dobro došli na aplikaciju <strong>''MOJ KROJAČ BP''</strong>.</p>
+                    <p class="mb-2">Ova aplikacija osmišljena je sa ciljem olakšavanja potrage za željenim modelom i krojačima u Bijelom Polju. Namijenjena je, kako našim sugrađanima, tako i ljudima iz drugih gradova i država. Naša platforma povezuje ljubitelje mode i unikatne odjeće sa lokalnim majstorima krojačkog zanata.</p>
+                    <p class="fw-bold mb-1">Šta sve možete uraditi putem aplikacije?</p>
+                    <ul class="ps-3 mb-2">
+                        <li class="mb-1"><strong>Pregled materijala:</strong> Istražite kompletnu listu tkanina i materijala dostupnih u Bijelom Polju. Naša platforma okuplja sve šnajderke iz Bijelog Polja na jednom mjestu, a naš tim brine da vaš zahtjev brzo stigne do prave adrese.</li>
+                        <li class="mb-1"><strong>Brzi odgovori:</strong> Pošaljite upit i očekujte odgovor na vaš zahtjev u najkraćem mogućem roku.</li>
+                        <li class="mb-1"><strong>Fleksibilno planiranje:</strong> Sami birate željeni materijal, boju i definišete datum kada vam je komad odjeće potreban.</li>
+                        <li class="mb-1"><strong>Transparentnost i povjerenje:</strong> Ostavite ocjenu i komentar kako biste pomogli drugima u izboru.</li>
+                    </ul>
+                    <p class="mb-0">Bilo da kreirate odjeću za posebnu priliku ili želite da podržite lokalne zanatlije, naša aplikacija je vaš digitalni korak do savršenog kroja.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="custom-card bg-lila" style="overflow-y: auto !important;">
+                <h2 class="fw-bold text-center mb-3">PRISTUP NALOGU</h2>
+                @if (TempData["Error"] != null)
+                {<div class="alert alert-danger py-2 text-center mb-2" style="border-radius:0px; border: 2px solid #444444; font-size: 0.85rem;">@TempData["Error"]</div>}
+                @if (TempData["Success"] != null)
+                {<div class="alert alert-success py-2 text-center mb-2" style="border-radius:0px; border: 2px solid #444444; font-size: 0.85rem;">@TempData["Success"]</div>}
+                <div class="row g-3">
+                    <div class="col-sm-5 border-end border-dark pe-2">
+                        <h4 class="fw-bold mb-2">Prijava</h4>
+                        <form action="@Url.Action("Login", "Home")" method="post">
+                            <input type="text" name="username" class="form-control mb-2" placeholder="Username" required>
+                            <input type="password" name="lozinka" class="form-control mb-3" placeholder="Lozinka" required>
+                            <button type="submit" class="btn btn-custom w-100">Prijavi se</button>
+                        </form>
+                    </div>
+                    <!-- DESNA STRANA: REGISTRACIJA SA KRATKIM PORUKAMA -->
+                    <div class="col-sm-7 ps-2">
+                        <h4 class="fw-bold mb-2">Registracija</h4>
+
+                        @if (ViewBag.MalaPorukaUspeh != null)
+                        {
+                            <div style="color: green; font-weight: bold; margin-bottom: 8px;">@ViewBag.MalaPorukaUspeh</div>
+                        }
+                        @if (ViewBag.MalaPorukaGreska != null)
+                        {
+                            <div style="color: red; font-weight: bold; margin-bottom: 8px;">@ViewBag.MalaPorukaGreska</div>
+                        }
+
+                        <form action="@Url.Action("Register", "Home")" method="post">
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <input type="text" name="ime" class="form-control" placeholder="Ime" required>
+                                </div>
+                                <div class="col-6">
+                                    <input type="text" name="prezime" class="form-control" placeholder="Prezime" required>
+                                </div>
+                            </div>
+                            <input type="text" name="username" class="form-control mb-2" placeholder="Username" required>
+                            <input type="password" name="lozinka" class="form-control mb-2" placeholder="Lozinka" required>
+                            <input type="text" name="brojTelefona" class="form-control mb-2" placeholder="069/308-298" required>
+
+                            <div class="mb-2">
+                                <label class="fw-bold d-block mb-1" style="font-size: 0.85rem;">Uloga:</label>
+                                <div class="d-flex gap-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="indikator" id="rM" value="M" checked>
+                                        <label class="form-check-label fs-7" for="rM">Mušterija</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="indikator" id="rK" value="K">
+                                        <label class="form-check-label fs-7" for="rK">Krojač</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="indikator" id="rA" value="A">
+                                        <label class="form-check-label fs-7" for="rA">Admin</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-custom w-100">Registruj se</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEKCIJA ZA PRETRAGU MATERIJALA I MODELA -->
+    <div class="row g-5 mt-3" id="sekcija-pretraga">
+        <div class="col-md-6">
+            <div class="search-section bg-lila">
+                <h3 class="fw-bold mb-3">PRETRAGA MATERIJALA</h3>
+                <form method="get" action="@Url.Action("Index", "Home")">
+                    <div class="input-group">
+                        <input type="text" name="searchMaterijal" class="form-control" placeholder="Unesite naziv..." value="@(Request.QueryString["searchMaterijal"] ?? "")">
+                        <button type="submit" class="btn btn-custom">Pretraži</button>
+                    </div>
+                </form>
+                <div class="list-box">
+                    <h5 class="fw-bold text-muted mb-2">Rezultati pretrage:</h5>
+                    <div id="okvirZaRezultate">
+                        @if (!string.IsNullOrEmpty(Request.QueryString["searchMaterijal"]))
+                        {
+                            if (pretrazeniMaterijali != null && pretrazeniMaterijali.Count > 0)
+                            {
+                                foreach (var mat in pretrazeniMaterijali)
+                                {
+                                    <div style="border-bottom: 1px solid #444444; padding: 8px 0; margin-bottom: 5px;">
+                                        <div class="d-flex justify-content-between"><strong>@mat.Naziv</strong><span class="badge bg-secondary text-white">@mat.Boja</span></div>
+                                        <span class="prava-pisana-slova mt-1">@mat.OpisSastava</span>
+                                    </div>
+                                }
+                            }
+                            else
+                            { <small class="text-danger">Nema pronađenih materijala.</small> }
+                        }
+                        else
+                        { <small class="text-muted">Unesite pojam iznad...</small>}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="search-section bg-baby-blue">
+                <h3 class="fw-bold mb-3">PRETRAGA MODELA</h3>
+                <form method="get" action="@Url.Action("Index", "Home")">
+                    <div class="input-group">
+                        <input type="text" name="searchModel" class="form-control" placeholder="Unesite naziv modela..." value="@(Request.QueryString["searchModel"] ?? "")">
+                        <button type="submit" class="btn btn-custom">Pretraži</button>
+                    </div>
+                </form>
+                <div class="list-box">
+                    <h5 class="fw-bold text-muted mb-2">Rezultati:</h5>
+                    <div id="okvirZaRezultateModela">
+                        @if (!string.IsNullOrEmpty(Request.QueryString["searchModel"]))
+                        {
+                            if (pretrazeniModeli != null && pretrazeniModeli.Count > 0)
+                            {
+                                foreach (var mod in pretrazeniModeli)
+                                {
+                                    var klasaPola = (mod.Pol == "Ž" || mod.Pol == "ž") ? "rezultat-zenski" : "rezultat-muski";
+                                    <div class="@klasaPola">
+                                        <div class="d-flex justify-content-between"><strong>@mod.Naziv</strong></div>
+                                        <span class="prava-pisana-slova mt-1">@mod.Opis</span>
+                                    </div>
+                                }
+                            }
+                            else
+                            { <small class="text-danger">Nema pronađenih modela.</small> }
+                        }
+                        else
+                        { <small class="text-muted">Unesite pojam iznad...</small>}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEKCIJA PRIKAZA SVIH MATERIJALA I MODELA -->
+    <div class="row g-5 mt-3 mb-5">
+        <div class="col-md-6" id="sekcija-materijali">
+            <div class="data-card-fiksna bg-baby-blue">
+                <h2 class="fw-bold text-center mb-4">MATERIJALI</h2>
+                @if (ViewBag.GreskaBaze != null)
+                {<div class="alert alert-danger">@ViewBag.GreskaBaze</div>}
+                <div class="materijali-skrol-kontejner">
+                    @foreach (var mat in Model)
+                    {
+                        <div class="materijal-uzorak justify-content-between">
+                            <div>
+                                <span>@mat.Naziv</span>
+                                @if (!string.IsNullOrEmpty(mat.OpisSastava) && mat.OpisSastava != "/")
+                                {<span class="prava-pisana-slova mt-1">@mat.OpisSastava</span>}
+                            </div>
+                            <span class="badge kapucino-boja-bedz">@mat.Boja</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6" id="sekcija-modeli">
+            <div class="data-card-fiksna bg-lila">
+                <h2 class="fw-bold text-center mb-4">MODELI</h2>
+                <div class="row g-3">
+                    <!-- ŽENSKI MODELI -->
+                    <div class="col-sm-6">
+                        <div class="p-3 mb-2 text-center fw-bold text-danger" style="background-color: #ffd1dc !important; border: 1px solid #444444;">🎀 Ženski Modeli</div>
+                        <div class="modeli-skrol-kolona">
+                            @foreach (var mod in zenskiModeli)
+                            {
+                                <div class="model-box mb-2">
+                                    <div>@mod.Naziv</div>
+                                    @if (!string.IsNullOrEmpty(mod.Opis) && mod.Opis != "/")
+                                    {<span class="prava-pisana-slova mt-1">@mod.Opis</span>}
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <!-- MUŠKI MODELI -->
+                    <div class="col-sm-6">
+                        <div class="p-3 mb-2 text-center fw-bold text-primary" style="background-color: #cfe2ff !important; border: 1px solid #444444;">👔 Muški Modeli</div>
+                        <div class="modeli-skrol-kolona">
+                            @foreach (var mod in muskiModeli)
+                            {
+                                <div class="model-box mb-2">
+                                    <div>@mod.Naziv</div>
+                                    @if (!string.IsNullOrEmpty(mod.Opis) && mod.Opis != "/")
+                                    {<span class="prava-pisana-slova mt-1">@mod.Opis</span>}
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,396 @@
+﻿@model IEnumerable<KrojacApp.Models.Materijal>
+@{
+    Layout = null;
+
+    var zenskiModeli = new List<KrojacApp.Models.Model>();
+    var muskiModeli = new List<KrojacApp.Models.Model>();
+
+    if (ViewBag.Modeli != null)
+    {
+        var listaModela = ViewBag.Modeli as List<KrojacApp.Models.Model>;
+        if (listaModela != null)
+        {
+            foreach (var mod in listaModela)
+            {
+                if (mod.Pol != null && (mod.Pol.Trim().ToUpper() == "Z" || mod.Pol.Trim().ToUpper() == "Ž"))
+                {
+                    zenskiModeli.Add(mod);
+                }
+                else if (mod.Pol != null && mod.Pol.Trim().ToUpper() == "M")
+                {
+                    muskiModeli.Add(mod);
+                }
+            }
+        }
+    }
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Panel za mušterije</title>
+    <style>
+        body {
+            background-color: #ffe6eb !important;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding-top: 90px;
+        }
+
+        .fiksan-heder {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #ffffff;
+            border-bottom: 3px solid #444444;
+            z-index: 1000;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .glavni-okvir {
+            background-color: transparent;
+            margin: 20px 40px;
+            padding: 0px;
+        }
+
+        .glavni-red-panela {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .kolona-panela {
+            width: 50%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .panel-plavi {
+            background-color: #b3d7ff;
+            border: 3px solid #444444;
+            padding: 25px;
+            height: 520px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            box-shadow: 6px 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .panel-ljubicasti {
+            background-color: #e1bee7;
+            border: 3px solid #444444;
+            padding: 25px;
+            height: 520px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            box-shadow: 6px 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .naslov-sekcije {
+            text-align: center;
+            font-weight: bold;
+            font-size: 2rem;
+            margin: 0 0 20px 0;
+            text-transform: uppercase;
+            color: #000;
+            letter-spacing: 1px;
+        }
+
+        .skrol-unutrasnji {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 8px;
+        }
+
+        .kartica-bela {
+            background-color: white;
+            border: 3px solid #444444;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            position: relative;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.15);
+        }
+
+        .kartica-sadrzaj {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+        }
+
+        .bedz-boja {
+            border: 2px solid #444444;
+            padding: 4px 12px;
+            font-weight: 700;
+            background: #f5ebe0;
+            font-family: monospace;
+            font-size: 1rem;
+            height: fit-content;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        .prava-pisana-slova {
+            font-family: 'Segoe UI', sans-serif !important;
+            font-size: 0.95rem !important;
+            color: #555555 !important;
+            font-weight: normal !important;
+            line-height: 1.3 !important;
+            display: block !important;
+            word-wrap: break-word !important;
+            white-space: normal !important;
+        }
+
+        .red-modeli {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .kolona-modeli {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .podnaslov-modeli {
+            border: 3px solid #444444;
+            font-weight: bold;
+            padding: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.05);
+        }
+
+        .p-zenski {
+            background-color: #ffd1dc;
+            color: #000000;
+        }
+
+        .p-muski {
+            background-color: #cfe2ff;
+            color: #000000;
+        }
+
+        .btn-krojac {
+            background-color: #ffffff;
+            color: #000000;
+            border: 3px solid #444444;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 10px 24px;
+            cursor: pointer;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.15);
+            transition: all 0.2s;
+        }
+
+            .btn-krojac:hover {
+                background-color: #444444;
+                color: #ffffff;
+                box-shadow: none;
+            }
+
+        .btn-izaberi {
+            background-color: #8bd96b !important;
+            color: #000000 !important;
+            border: 2px solid #444444 !important;
+            font-weight: bold;
+            padding: 4px 15px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin-top: 8px;
+            width: fit-content;
+            border-radius: 0px;
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.1s;
+        }
+
+            .btn-izaberi:hover {
+                background-color: #444444 !important;
+                color: #ffffff !important;
+                box-shadow: none;
+            }
+
+        .forma-zahtjev {
+            background-color: #b3d7ff;
+            border: 3px solid #444444;
+            padding: 30px;
+            margin-top: 40px;
+            margin-bottom: 40px;
+            text-align: left;
+            box-shadow: 6px 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .red-zahtjev {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 15px;
+        }
+
+        .kolona-zahtjev {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-zahtjev {
+            padding: 12px;
+            font-weight: bold;
+            border: 2px solid #444444;
+            border-radius: 0px;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- FIKSAN HEDER -->
+    <div class="fiksan-heder">
+        <h2 style="margin: 0; font-weight: bold; font-size: 2rem; letter-spacing: 0.5px;">Moj Krojač Bijelo Polje</h2>
+        <a href="@Url.Action("Index", "Home")" class="btn-krojac" style="text-decoration: none; text-align: center;">Odjavi se</a>
+    </div>
+
+    <div class="container-fluid">
+        <div class="glavni-okvir">
+
+            <div class="glavni-red-panela">
+                <!-- LEVA STRANA: MATERIJALI -->
+                <div class="kolona-panela">
+                    <div class="panel-plavi">
+                        <h2 class="naslov-sekcije">MATERIJALI</h2>
+                        <div class="skrol-unutrasnji">
+                            @if (Model != null)
+                            {
+                                foreach (var mat in Model)
+                                {
+                                    <div class="kartica-bela">
+                                        <div class="kartica-sadrzaj">
+                                            <span style="font-weight: bold; font-size: 1.1rem;">@mat.Naziv</span>
+                                            @if (!string.IsNullOrEmpty(mat.OpisSastava) && mat.OpisSastava != "/")
+                                            {<span class="prava-pisana-slova">@mat.OpisSastava</span>}
+                                            <button type="button" class="btn-izaberi" onclick="izaberiMaterijal('@mat.id', '@mat.Naziv (@mat.Boja)')">Izaberi</button>
+                                        </div>
+                                        <span class="bedz-boja">@mat.Boja</span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DESNA STRANA: MODELI -->
+                <div class="kolona-panela">
+                    <div class="panel-ljubicasti">
+                        <h2 class="naslov-sekcije">MODELI</h2>
+                        <div class="skrol-unutrasnji">
+                            <div class="red-modeli">
+
+                                <!-- Ženski Modeli -->
+                                <div class="kolona-modeli" style="border-right: 3px solid #444444; padding-right: 15px;">
+                                    <div class="podnaslov-modeli p-zenski">🎀 Ženski Modeli</div>
+                                    @if (zenskiModeli != null)
+                                    {
+                                        foreach (var mod in zenskiModeli)
+                                        {
+                                            <div class="kartica-bela" style="flex-direction: column; align-items: flex-start; display: block;">
+                                                <span style="font-weight: bold; display: block;">@mod.Naziv</span>
+                                                @if (!string.IsNullOrEmpty(mod.Opis) && mod.Opis != "/")
+                                                {<span class="prava-pisana-slova" style="display: block; margin-top: 3px;">@mod.Opis</span>}
+                                                <button type="button" class="btn-izaberi" style="width: 100%; text-align: center;" onclick="izaberiModel('@mod.id', '@mod.Naziv')">Izaberi</button>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+
+                                <!-- Muški Modeli -->
+                                <div class="kolona-modeli" style="padding-left: 5px;">
+                                    <div class="podnaslov-modeli p-muski">👔 Muški Modeli</div>
+                                    @if (muskiModeli != null)
+                                    {
+                                        foreach (var mod in muskiModeli)
+                                        {
+                                            <div class="kartica-bela" style="flex-direction: column; align-items: flex-start; display: block;">
+                                                <span style="font-weight: bold; display: block;">@mod.Naziv</span>
+                                                @if (!string.IsNullOrEmpty(mod.Opis) && mod.Opis != "/")
+                                                {<span class="prava-pisana-slova" style="display: block; margin-top: 3px;">@mod.Opis</span>}
+                                                <button type="button" class="btn-izaberi" style="width: 100%; text-align: center;" onclick="izaberiModel('@mod.id', '@mod.Naziv')">Izaberi</button>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div> <!-- Kraj .glavni-red-panela -->
+            <!-- PORUKA ZA USPEŠNO SLANJE -->
+            @if (TempData["ZahtjevUspeh"] != null)
+            {
+                <div style="background-color: #d4edda; color: #155724; border: 3px solid #444444; padding: 15px; margin-top: 30px; font-weight: bold; text-align: center; font-size: 1.1rem; box-shadow: 6px 6px 12px rgba(0,0,0,0.15);">
+                    ✅ @TempData["ZahtjevUspeh"]
+                </div>
+            }
+
+            <!-- KREIRANJE NOVOG ZAHTJEVA -->
+            <div class="forma-zahtjev">
+                <h3 style="margin: 0 0 25px 0; font-weight: bold; text-align: center; letter-spacing: 1px;">KREIRANJE NOVOG ZAHTJEVA</h3>
+                <form method="post" action="@Url.Action("KreirajZahtjev", "Home")">
+
+                    <input type="hidden" id="idMaterijala" name="idMaterijala" required />
+                    <input type="hidden" id="idModela" name="idModela" required />
+
+                    <div class="red-zahtjev">
+                        <div class="kolona-zahtjev">
+                            <label style="font-weight: bold; color: #000;">Izabrani materijal:</label>
+                            <input type="text" id="prikazMaterijala" class="input-zahtjev" style="background-color: #ffffff;" readonly placeholder="Kliknite 'Izaberi' iznad..." />
+                        </div>
+                        <div class="kolona-zahtjev">
+                            <label style="font-weight: bold; color: #000;">Izabrani model:</label>
+                            <input type="text" id="prikazModela" class="input-zahtjev" style="background-color: #ffffff;" readonly placeholder="Kliknite 'Izaberi' iznad..." />
+                        </div>
+                        <div class="kolona-zahtjev">
+                            <label style="font-weight: bold; color: #000;">Željeni datum isporuke:</label>
+                            <input type="date" name="datumIsporuke" class="input-zahtjev" style="background-color: #ffffff;" required />
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 25px;">
+                        <button type="submit" class="btn-krojac" style="background-color: #2e7d32; color: #ffffff; padding: 12px 40px; font-size: 1.1rem; width: 50%;">POŠALJI ZAHTJEV KROJAČU</button>
+                    </div>
+                </form>
+            </div>
+
+        </div> <!-- Kraj .glavni-okvir -->
+    </div> <!-- Kraj .container-fluid -->
+
+    <script>
+        function izaberiMaterijal(id, naziv) {
+            document.getElementById('idMaterijala').value = id;
+            document.getElementById('prikazMaterijala').value = naziv;
+        }
+
+        function izaberiModel(id, naziv) {
+            document.getElementById('idModela').value = id;
+            document.getElementById('prikazModela').value = naziv;
+        }
+    </script>
+</body>
+</html>
