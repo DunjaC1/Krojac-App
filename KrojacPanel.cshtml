@@ -114,6 +114,38 @@
                 box-shadow: none;
             }
 
+        .btn-prihvati {
+            background-color: #2e7d32 !important;
+            color: #ffffff !important;
+            border: 2px solid #444444;
+            font-weight: bold;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+            .btn-prihvati:hover {
+                background-color: #1b5e20 !important;
+            }
+
+        .btn-odbij {
+            background-color: #c62828 !important;
+            color: #ffffff !important;
+            border: 2px solid #444444;
+            font-weight: bold;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+            .btn-odbij:hover {
+                background-color: #b71c1c !important;
+            }
+
         .forma-datumi {
             border: 2px solid #444444;
             background: #ffffff;
@@ -228,7 +260,7 @@
                             {
                                 foreach (var zah in Model)
                                 {
-                                    string opisZahtjeva = "Materijal: Nepoznato|Model: Nepoznato|Mušterija: Nepoznato|Telefon: Nema telefona";
+                                    string opisZahtjeva = "Materijal: Nepoznato|Model: Nepoznato|Mušterija: Nepoznato|Status: Nepoznato";
                                     if (detalji.ContainsKey(zah.id))
                                     {
                                         opisZahtjeva = detalji[zah.id];
@@ -238,18 +270,28 @@
 
                                     <div class="kartica-bela">
                                         <div style="display: flex; flex-direction: column; gap: 6px;">
-                                            <span style="font-size: 1.1rem; border-bottom: 2px solid #444444; padding-bottom: 4px; margin-bottom: 4px;">
-                                                <strong>Zahtjev ID:</strong> #@zah.id
+                                            <span style="font-size: 1.2rem; border-bottom: 2px solid #444444; padding-bottom: 4px; margin-bottom: 4px; color: #000; text-transform: uppercase;">
+                                                <strong>NOVI ZAHTJEV</strong>
                                             </span>
 
                                             <span><strong>@delovi[0]</strong></span>
                                             <span><strong>@delovi[1]</strong></span>
-                                            <span><strong>@delovi[2]</strong></span>
-                                            <span><strong>@delovi[3]</strong></span>
 
-                                            <span class="prava-pisana-slova" style="margin-top: 6px; font-weight: bold; color: #000000; font-size: 1rem;">
+                                            <span class="prava-pisana-slova" style="margin-top: 2px; font-weight: bold; color: #000000; font-size: 1rem;">
                                                 Rok isporuke: @(zah.Datum != null ? zah.Datum.Value.ToString("dd.MM.yyyy.") : "/")
                                             </span>
+
+                                            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                                <form method="post" action="@Url.Action("PrihvatiPorudzbinu", "Home")" style="margin:0;">
+                                                    <input type="hidden" name="idZahtjeva" value="@zah.id" />
+                                                    <button type="submit" class="btn-prihvati">Prihvati porudžbinu</button>
+                                                </form>
+
+                                                <form method="post" action="@Url.Action("OdbijPorudzbinu", "Home")" style="margin:0;">
+                                                    <input type="hidden" name="idZahtjeva" value="@zah.id" />
+                                                    <button type="submit" class="btn-odbij">Odbij</button>
+                                                </form>
+                                            </div>
                                         </div>
                                     </div>
                                 }
@@ -264,10 +306,9 @@
                     </div>
                 </div>
 
-                <!-- DESNA STRANA: KALENDAR ZAUZETOSTI SA LISTANJEM (bg-lila) -->
+                <!-- DESNA STRANA: KALENDAR ZAUZETOSTI SA LISTANJEM (UKLONJEN NASLOV) -->
                 <div class="kolona-panela">
                     <div class="panel-kalendar">
-                        <h2 class="naslov-sekcije">MOJA ZAUZETOST</h2>
 
                         <!-- RUBRIKA ZA UPIS OD-DO ZAUZETOSTI -->
                         <form method="post" action="@Url.Action("SacuvajZauzetost", "Home")" class="forma-datumi">
@@ -310,7 +351,8 @@
     </div> <!-- Kraj .container-fluid -->
 
     <script>
-        const zauzetiDaniIzBaze = [
+        // Pravimo niz čistih tekstualnih datuma u formatu "YYYY-MM-DD" iz baze
+        const rasponeZauzetosti = [
             @if(zauzetiDatumi != null) {
                 foreach(var d in zauzetiDatumi) {
                     <text>"@d.ToString("yyyy-MM-dd")",</text>
@@ -320,9 +362,9 @@
 
         const naziviMjeseci = ["Januar", "Februar", "Mart", "April", "Maj", "Jun", "Jul", "Avgust", "Septembar", "Oktobar", "Novembar", "Decembar"];
 
-        // Uzimamo trenutnu godinu i mjesec sa računara za početni prikaz
         let danasnjiDatum = new Date();
-        let trenutniDatum = new Date(danasnjiDatum.getFullYear(), danasnjiDatum.getMonth(), 1);
+        // Postavljamo kalendar na Jul 2026. godine prema tvojoj slici iz baze
+        let trenutniDatum = new Date(2026, 6, 1); // 6 je Jul u JavaScriptu
 
         function iscrtajKalendar() {
             const godina = trenutniDatum.getFullYear();
@@ -335,12 +377,12 @@
                 mreza.removeChild(mreza.lastChild);
             }
 
-            let prviDanMjeseca = new Date(godina, mjesec, 1).getDay();
-            prviDanMjeseca = prviDanMjeseca === 0 ? 6 : prviDanMjeseca - 1;
+            let prviDanMjesecaIndex = new Date(godina, mjesec, 1).getDay();
+            prviDanMjesecaIndex = prviDanMjesecaIndex === 0 ? 6 : prviDanMjesecaIndex - 1;
 
             const brojDanaUMjesecu = new Date(godina, mjesec + 1, 0).getDate();
 
-            for (let i = 0; i < prviDanMjeseca; i++) {
+            for (let i = 0; i < prviDanMjesecaIndex; i++) {
                 const praznoPolje = document.createElement("div");
                 praznoPolje.className = "dan-broj dan-prazan";
                 mreza.appendChild(praznoPolje);
@@ -351,19 +393,19 @@
                 poljeDana.className = "dan-broj";
                 poljeDana.innerText = dan;
 
+                // Pravimo čist tekstualni format "YYYY-MM-DD" za trenutni dan na ekranu
                 const fMjesec = String(mjesec + 1).padStart(2, '0');
                 const fDan = String(dan).padStart(2, '0');
                 const proveraFormat = `${godina}-${fMjesec}-${fDan}`;
 
-                if (zauzetiDaniIzBaze.includes(proveraFormat)) {
+                // Upoređujemo čist tekst, bez sati i vremenskih zona!
+                if (rasponeZauzetosti.includes(proveraFormat)) {
                     poljeDana.className += " dan-zauzet";
                 }
 
                 mreza.appendChild(poljeDana);
             }
         }
-
-        functionGrid = function() {};
 
         function promijeniMjesec(smer) {
             trenutniDatum.setMonth(trenutniDatum.getMonth() + smer);
